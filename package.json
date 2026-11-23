@@ -1,0 +1,6 @@
+{
+  "name": "migration-readiness-desk-genlayer",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/migration_manifest_guard.test.mjs" }
+}

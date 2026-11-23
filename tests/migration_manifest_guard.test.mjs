@@ -3,13 +3,18 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../contracts/migration_manifest_guard.py', import.meta.url), 'utf8');
 
-assert.match(source, /class MigrationManifestGuard\(genlayer\.contract\.Contract\)/);
-assert.match(source, /@genlayer\.public\.write/);
-assert.match(source, /py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0/);
-assert.match(source, /"next_runner": V04_RUNNER/);
-assert.match(source, /"salted_nonce_positive"/);
-assert.match(source, /"named_payable_entrypoint"/);
-assert.match(source, /_sha256\(_canonical_json\(receipt\)\)/);
-assert.doesNotMatch(source, /genlayer\.gl/);
+for (const marker of [
+  'class MigrationReadinessDesk(gl.Contract):',
+  'gl.vm.run_nondet_unsafe(leader_fn, validator_fn)',
+  'gl.nondet.web.render(url, mode="text")',
+  'gl.nondet.exec_prompt(prompt',
+  'source_snapshot_hash', 'plan_snapshot_hash', 'application_snapshot_hash',
+  'snapshot_bundle_hash', 'assessment_hash', 'fee_path_verified',
+]) assert.ok(source.includes(marker), `Missing ${marker}`);
 
-console.log('MigrationManifestGuard v0.4 source checks passed.');
+assert.match(source, /def validator_fn\(leader_result\)[\s\S]+independently_reviewed/);
+assert.match(source, /return all\(proposed\[key\] == independently_reviewed\[key\]/);
+assert.match(source, /if decision == "ready" and \(not runner_ok or not payable_ok or not fee_ok\)/);
+assert.match(source, /target_must_be_studio_next_61997/);
+
+console.log('MigrationReadiness Desk v2 consensus checks passed.');
