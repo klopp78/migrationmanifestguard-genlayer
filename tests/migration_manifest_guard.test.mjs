@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync(new URL('../contracts/migration_manifest_guard.py', import.meta.url), 'utf8');
 
 for (const marker of [
-  'class MigrationReadinessDesk(gl.Contract):',
+  'class MigrationReadinessDesk(genlayer.contract.Contract):',
   'gl.vm.run_nondet_unsafe(leader_fn, validator_fn)',
   'gl.nondet.web.render(url, mode="text")',
   'gl.nondet.exec_prompt(prompt',

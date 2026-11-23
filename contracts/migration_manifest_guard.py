@@ -2,7 +2,8 @@
 
 """MigrationReadiness Desk v2: consensus-backed GenVM migration receipts."""
 
-from genlayer import *
+import genlayer
+from genlayer import gl, DynArray, TreeMap
 import hashlib
 import json
 import typing
@@ -12,34 +13,34 @@ V04_RUNNER = "py-genlayer:kzybg95x1gn21dw72m7hyg0maaap04n4nx55j9yt6fkdqxtz6bz0"
 STUDIO_NEXT_CHAIN_ID = 61997
 
 
-class MigrationReadinessDesk(gl.Contract):
+class MigrationReadinessDesk(genlayer.contract.Contract):
     """Assess evidence-backed GenVM migration plans with validator consensus."""
 
-    receipt_count: u64
+    receipt_count: genlayer.u64
     latest_receipt_id: str
     receipts: TreeMap[str, str]
     receipt_ids: DynArray[str]
 
     def __init__(self):
-        self.receipt_count = u64(0)
+        self.receipt_count = genlayer.u64(0)
         self.latest_receipt_id = ""
 
-    @gl.public.view
+    @genlayer.public.view
     def get_receipt(self, receipt_id: str) -> str:
         return self.receipts.get(receipt_id.strip(), "")
 
-    @gl.public.view
+    @genlayer.public.view
     def get_latest_receipt_id(self) -> str:
         return self.latest_receipt_id
 
-    @gl.public.view
-    def list_receipt_ids(self, offset: u64, limit: u64) -> str:
+    @genlayer.public.view
+    def list_receipt_ids(self, offset: genlayer.u64, limit: genlayer.u64) -> str:
         start, size = int(offset), int(limit)
         if start < 0 or size < 1 or size > 50:
             raise Exception("invalid_page")
         return _canonical_json([self.receipt_ids[i] for i in range(start, min(start + size, len(self.receipt_ids)))])
 
-    @gl.public.write
+    @genlayer.public.write
     def assess_migration(
         self,
         project_name: str,
@@ -48,7 +49,7 @@ class MigrationReadinessDesk(gl.Contract):
         migration_plan_url: str,
         application_url: str,
         target_network: str,
-        target_chain_id: u64,
+        target_chain_id: genlayer.u64,
         payable_entrypoint: str,
         nonce: str,
     ) -> str:
@@ -80,7 +81,7 @@ class MigrationReadinessDesk(gl.Contract):
             return all(proposed[key] == independently_reviewed[key] for key in fields)
 
         assessment = _parse_assessment(gl.vm.run_nondet_unsafe(leader_fn, validator_fn), context)
-        self.receipt_count = u64(int(self.receipt_count) + 1)
+        self.receipt_count = genlayer.u64(int(self.receipt_count) + 1)
         sequence = int(self.receipt_count)
         receipt_id = "mrd_" + _parts([manifest_hash, assessment["assessment_hash"], str(sequence)])[:24]
         receipt = {
@@ -144,7 +145,7 @@ def _canonical_manifest(owner, project, legacy_contract, source_url, plan_url, a
     if chain_id != STUDIO_NEXT_CHAIN_ID or network != "studio-next":
         raise Exception("target_must_be_studio_next_61997")
     return {
-        "schema": "migration-readiness.v2", "owner": str(Address(owner)).lower(),
+        "schema": "migration-readiness.v2", "owner": str(owner).lower(),
         "project_name": _text(project, "project_name", 3, 100), "legacy_contract": _address(legacy_contract),
         "source_url": _https_url(source_url, "invalid_source_url"),
         "migration_plan_url": _https_url(plan_url, "invalid_migration_plan_url"),
