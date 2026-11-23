@@ -5,9 +5,9 @@ const source = readFileSync(new URL('../contracts/migration_manifest_guard.py', 
 
 for (const marker of [
   'class MigrationReadinessDesk(genlayer.contract.Contract):',
-  'gl.vm.run_nondet_unsafe(leader_fn, validator_fn)',
-  'gl.nondet.web.render(url, mode="text")',
-  'gl.nondet.exec_prompt(prompt',
+  'genlayer.vm.run_nondet_unsafe(leader_fn, validator_fn)',
+  'genlayer.nondet.web.render(url, mode="text")',
+  'genlayer.nondet.exec_prompt(prompt',
   'source_snapshot_hash', 'plan_snapshot_hash', 'application_snapshot_hash',
   'snapshot_bundle_hash', 'assessment_hash', 'fee_path_verified',
 ]) assert.ok(source.includes(marker), `Missing ${marker}`);

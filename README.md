@@ -6,10 +6,10 @@ MigrationReadiness Desk is a GenLayer-native review tool for moving a contract o
 
 The owner submits a canonical evidence bundle containing a legacy address, source URL, migration-plan URL, public app URL, Studio Next target (chain ID `61997`), a named payable entrypoint, and a one-time nonce commitment.
 
-The Intelligent Contract does not trust a caller-provided readiness result. Inside `gl.vm.run_nondet_unsafe`, the leader and validators independently:
+The Intelligent Contract does not trust a caller-provided readiness result. Inside `genlayer.vm.run_nondet_unsafe`, the leader and validators independently:
 
 1. render the submitted source, plan, and app;
-2. use `gl.nondet.exec_prompt` to assess the evidence;
+2. use `genlayer.nondet.exec_prompt` to assess the evidence;
 3. compare the decision, reason, v0.4 runner confirmation, payable-method confirmation, fee-path confirmation, and all snapshot commitments; and
 4. persist a canonical receipt only when the consensus execution finalizes.
 

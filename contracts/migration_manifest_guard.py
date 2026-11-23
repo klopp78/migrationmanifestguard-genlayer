@@ -3,7 +3,7 @@
 """MigrationReadiness Desk v2: consensus-backed GenVM migration receipts."""
 
 import genlayer
-from genlayer import gl, DynArray, TreeMap
+from genlayer.storage import DynArray, TreeMap
 import hashlib
 import json
 import typing
@@ -54,7 +54,7 @@ class MigrationReadinessDesk(genlayer.contract.Contract):
         nonce: str,
     ) -> str:
         """Create one immutable, validator-reviewed migration receipt."""
-        owner = str(gl.message.sender_address).lower()
+        owner = str(genlayer.message.sender_address).lower()
         manifest = _canonical_manifest(
             owner, project_name, legacy_contract, source_url, migration_plan_url,
             application_url, target_network, int(target_chain_id), payable_entrypoint, nonce,
@@ -66,7 +66,7 @@ class MigrationReadinessDesk(genlayer.contract.Contract):
             return _canonical_json(_evaluate(context))
 
         def validator_fn(leader_result) -> bool:
-            if not isinstance(leader_result, gl.vm.Return):
+            if not isinstance(leader_result, genlayer.vm.Return):
                 return False
             try:
                 proposed = _parse_assessment(leader_result.calldata, context)
@@ -80,7 +80,7 @@ class MigrationReadinessDesk(genlayer.contract.Contract):
             ]
             return all(proposed[key] == independently_reviewed[key] for key in fields)
 
-        assessment = _parse_assessment(gl.vm.run_nondet_unsafe(leader_fn, validator_fn), context)
+        assessment = _parse_assessment(genlayer.vm.run_nondet_unsafe(leader_fn, validator_fn), context)
         self.receipt_count = genlayer.u64(int(self.receipt_count) + 1)
         sequence = int(self.receipt_count)
         receipt_id = "mrd_" + _parts([manifest_hash, assessment["assessment_hash"], str(sequence)])[:24]
@@ -114,7 +114,7 @@ def _evaluate(context: dict) -> dict:
         "migration_plan": plan["content"], "application": application["content"],
     }
     try:
-        raw = json.loads(gl.nondet.exec_prompt(prompt + "\n" + _canonical_json(material)))
+        raw = json.loads(genlayer.nondet.exec_prompt(prompt + "\n" + _canonical_json(material)))
         decision = str(raw.get("decision", "inconclusive")).lower()
         reason = str(raw.get("reason_code", "evidence_ambiguous")).lower()
         runner_ok = raw.get("runner_verified") is True
@@ -179,7 +179,7 @@ def _parse_assessment(raw: str, context: dict) -> dict:
 
 def _render(url: str) -> dict:
     try:
-        content = " ".join(str(gl.nondet.web.render(url, mode="text")).split())
+        content = " ".join(str(genlayer.nondet.web.render(url, mode="text")).split())
         if len(content) < 80:
             return {"readable": False, "content": "", "hash": _sha256("SOURCE_TOO_SHORT")}
         return {"readable": True, "content": content[:16000], "hash": _sha256(content)}
@@ -239,6 +239,6 @@ def _parts(values: typing.Sequence[str]) -> str:
 
 def _now() -> int:
     try:
-        return int(gl.block.timestamp)
+        return int(genlayer.block.timestamp)
     except Exception:
         return 0
