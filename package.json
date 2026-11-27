@@ -2,5 +2,6 @@
   "name": "migration-readiness-desk-genlayer",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node tests/migration_manifest_guard.test.mjs" }
+  "scripts": { "test": "node tests/migration_manifest_guard.test.mjs && node --test tests/receipt-binding.test.mjs" },
+  "devDependencies": { "genlayer-js": "2.0.0", "jsdom": "26.1.0" }
 }

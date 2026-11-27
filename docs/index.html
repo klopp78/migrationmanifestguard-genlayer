@@ -45,18 +45,6 @@
     <article class="panel wide"><h2>3. Finality receipt</h2><p>The receipt appears only after consensus finality and exact-state readback.</p><pre class="receipt" id="receipt">No finalized receipt yet.</pre><p>Repository: <a href="https://github.com/klopp78/migrationmanifestguard-genlayer">source and tests</a>.</p></article>
   </section>
 </main>
-<script type="module">
-import { MigrationDeskAdapter } from './genlayer-adapter.js';
-const $ = id => document.getElementById(id); let adapter, account;
-const digest = value => /^[a-f0-9]{64}$/i.test(value.trim());
-const address = value => /^0x[a-fA-F0-9]{40}$/.test(value.trim());
-const freshNonce = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '');
-function contractAddress(){const value=$('contract').value.trim();if(!address(value))throw Error('Enter a valid deployed Studio Next contract address.');return value}
-async function connect(){adapter=new MigrationDeskAdapter(contractAddress(),window.ethereum);account=await adapter.connect();$('network').textContent='Wallet '+account.slice(0,6)+'…'+account.slice(-4)+' connected to Studio Next.'}
-$('useContract').onclick=()=>{try{localStorage.migrationDeskContract=contractAddress();$('network').textContent='Contract selected. Connect a wallet to assess a migration.'}catch(error){$('network').textContent=error.message}};
-$('contract').value=localStorage.migrationDeskContract||$('contract').value;
-$('nonce').value=freshNonce();
-$('assess').onclick=async()=>{const button=$('assess');button.disabled=true;try{if(!adapter)await connect();if(!address($('legacy').value))throw Error('Legacy contract must be a valid address.');if(!digest($('nonce').value))throw Error('Nonce must be a 64-character SHA-256 value.');$('status').textContent='Estimating Studio Next fees…';const args=[$('project').value.trim(),$('legacy').value.trim(),$('source').value.trim(),$('plan').value.trim(),$('app').value.trim(),$('networkName').value,BigInt($('chain').value),$('payable').value.trim(),$('nonce').value.trim()];const result=await adapter.assess(args);$('status').textContent='Consensus finalized. Reading exact receipt…';const receiptId=await adapter.read('get_latest_receipt_id');const record=await adapter.read('get_receipt',[receiptId]);$('receipt').textContent=JSON.stringify({transaction:result.hash,fee:result.quote,receipt_id:receiptId,record:JSON.parse(record)},null,2);$('status').textContent='Finalized and re-read '+receiptId}catch(error){$('status').textContent=error.message||'Assessment failed.'}finally{button.disabled=false}};
-</script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
